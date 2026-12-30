@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 const cors = require('cors');
 const helmet = require('helmet');
 
@@ -7,12 +8,16 @@ const usersRoutes = require('./routes/users.routes');
 const categoriesRoutes = require('./routes/categories.routes');
 const moviesRoutes = require('./routes/movies.routes');
 const bookingsRoutes = require('./routes/bookings.routes');
+const swaggerRoutes = require('./docs/swagger');
 
 const app = express();
 
-app.use(helmet());
+app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors());
 app.use(express.json({ limit: '5mb' }));
+app.use(express.static(path.join(__dirname, '../public')));
+
+app.use(swaggerRoutes);
 
 app.get('/api/health', (_req, res) => {
   res.json({

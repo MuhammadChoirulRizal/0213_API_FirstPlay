@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FirstPlay — Room & Movie Booking</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <span class="logo">▶</span>
+      <span>FirstPlay</span>
+    </div>
+    <nav class="nav-links">
+      <button class="nav-btn active" data-tab="schedule">Papan Jadwal</button>
+      <button class="nav-btn" data-tab="movies">Katalog Tontonan</button>
+      <button class="nav-btn" data-tab="bookings">Riwayat Booking</button>
+      <button class="nav-btn hidden" id="adminTabBtn" data-tab="admin">Admin Panel</button>
+      <a class="nav-link" href="/api-docs" target="_blank">Swagger API</a>
+    </nav>
+    <div class="auth-bar" id="authBar">
+      <button class="btn btn-outline" id="openLoginBtn">Login</button>
+      <button class="btn btn-primary" id="openRegisterBtn">Daftar</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Toast / Alert -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Papan Jadwal -->
+    <section id="tab-schedule" class="tab-section">
+      <div class="section-header">
+        <div>
+          <h1>Papan Jadwal Ruangan</h1>
+          <p class="muted">Operasional 10:00 – 03:00 (interval 30 menit). Pilih ruangan & slot untuk booking.</p>
+        </div>
+        <div class="controls">
+          <input type="date" id="scheduleDate" class="input" />
+          <button class="btn btn-primary" id="refreshScheduleBtn">Muat Jadwal</button>
+        </div>
+      </div>
+      <div id="scheduleBoard" class="schedule-grid"></div>
+    </section>
+
+    <!-- Katalog Movies -->
+    <section id="tab-movies" class="tab-section hidden">
+      <div class="section-header">
+        <div>
+          <h1>Katalog Layanan Tontonan</h1>
+          <p class="muted">Pilih film, streaming, atau game yang tersedia di FirstPlay.</p>
+        </div>
+        <div class="controls">
+          <input type="text" id="movieSearch" class="input" placeholder="Cari judul atau sinopsis..." />
+          <select id="movieCategoryFilter" class="input">
+            <option value="">Semua Kategori</option>
+          </select>
+        </div>
+      </div>
+      <div id="moviesGrid" class="cards-grid"></div>
+    </section>
+
+    <!-- Riwayat Bookings -->
+    <section id="tab-bookings" class="tab-section hidden">
+      <div class="section-header">
+        <div>
+          <h1>Riwayat & Manajemen Booking</h1>
+          <p class="muted">Pantau status pemesanan, pembayaran, atau batalkan pesanan.</p>
+        </div>
+        <div class="controls">
+          <input type="text" id="bookingSearch" class="input" placeholder="Cari kode booking / ruangan..." />
+          <button class="btn btn-primary" id="openBookingModalBtn">+ Buat Booking</button>
+        </div>
+      </div>
+      <div id="bookingsList" class="table-wrap"></div>
+    </section>
+
+    <!-- Admin Panel -->
+    <section id="tab-admin" class="tab-section hidden">
+      <div class="section-header">
+        <div>
+          <h1>Admin Panel (CRUDS)</h1>
+          <p class="muted">Kelola Categories, Movies, dan konfirmasi Bookings.</p>
+        </div>
+      </div>
+      <div class="admin-grid">
+        <div class="card">
+          <h3>Tambah Kategori Ruangan</h3>
+          <form id="adminCategoryForm" class="form-stack">
+            <input type="text" name="nama" class="input" placeholder="Nama Ruangan (misal: VIP 9)" required />
+            <input type="text" name="deskripsi" class="input" placeholder="Deskripsi" required />
+            <div class="row">
+              <input type="number" name="kapasitas" class="input" placeholder="Kapasitas" required />
+              <input type="number" name="harga_per_kursi" class="input" placeholder="Harga/Kursi (Rp)" required />
+            </div>
+            <input type="text" name="fasilitas" class="input" placeholder="Fasilitas (pisahkan koma: PS5,Netflix)" />
+            <select name="aturan_rokok" class="input">
+              <option value="NON-SMOKING">NON-SMOKING</option>
+              <option value="VAPE ONLY">VAPE ONLY</option>
+              <option value="SMOKING">SMOKING</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Simpan Kategori</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Tambah Layanan Tontonan (Movie)</h3>
+          <form id="adminMovieForm" class="form-stack">
+            <input type="text" name="judul" class="input" placeholder="Judul Film / Game" required />
+            <textarea name="sinopsis" class="input" placeholder="Sinopsis" rows="2" required></textarea>
+            <div class="row">
+              <input type="number" name="durasi_menit" class="input" placeholder="Durasi (menit)" required />
+              <input type="text" name="rating_usia" class="input" placeholder="Rating (SU/13+/17+)" value="13+" required />
+            </div>
+            <select name="id_category" id="adminMovieCategory" class="input" required></select>
+            <input type="url" name="poster_url" class="input" placeholder="URL Poster (opsional)" />
+            <button type="submit" class="btn btn-primary">Simpan Movie</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Auth -->
+  <div id="authModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="authModalTitle">Login FirstPlay</h2>
+        <button class="close-btn" id="closeAuthModal">&times;</button>
+      </div>
+      <form id="authForm" class="form-stack">
+        <input type="text" id="authNama" class="input hidden" placeholder="Nama Lengkap" />
+        <input type="email" id="authEmail" class="input" placeholder="Email" required />
+        <input type="password" id="authPassword" class="input" placeholder="Password" required />
+        <input type="text" id="authTelepon" class="input hidden" placeholder="No. Telepon" />
+        <button type="submit" class="btn btn-primary" id="authSubmitBtn">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Booking -->
+  <div id="bookingModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Buat Booking Baru</h2>
+        <button class="close-btn" id="closeBookingModal">&times;</button>
+      </div>
+      <form id="bookingForm" class="form-stack">
+        <label>Layanan Tontonan (Movie)</label>
+        <select id="bookMovie" class="input" required></select>
+        <label>Kategori & Ruangan</label>
+        <select id="bookCategory" class="input" required></select>
+        <input type="text" id="bookRoomName" class="input" placeholder="Nama Ruang (misal: VIP 1)" required />
+        <div class="row">
+          <div>
+            <label>Tanggal</label>
+            <input type="date" id="bookDate" class="input" required />
+          </div>
+          <div>
+            <label>Jam Mulai</label>
+            <input type="time" id="bookStart" class="input" value="19:00" required />
+          </div>
+          <div>
+            <label>Jam Selesai</label>
+            <input type="time" id="bookEnd" class="input" value="21:00" required />
+          </div>
+        </div>
+        <label>Nomor Kursi (pisahkan koma, misal: A1,A2)</label>
+        <input type="text" id="bookSeats" class="input" value="A1,A2" required />
+        <button type="submit" class="btn btn-primary">Konfirmasi Booking</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

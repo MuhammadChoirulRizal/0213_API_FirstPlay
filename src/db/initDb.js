@@ -104,13 +104,13 @@ async function seedInitialData() {
     ]
   );
 
-  const categories = [
+    const categories = [
     {
       id: '22222222-2222-2222-2222-222222222201',
-      nama: 'VIP 1 - 8',
-      deskripsi: 'Ruangan VIP privat dengan fasilitas PS4/PS5, Netflix, YouTube, dan sofa nyaman.',
+      nama: 'VIP Lounge (VIP 1 - 8)',
+      deskripsi: 'Ruangan VIP privat eksklusif dengan fasilitas PS4/PS5, Netflix, YouTube, dan sofa nyaman.',
       kapasitas: 6,
-      harga_per_kursi: 25000,
+      harga_per_kursi: 35000,
       metadata: {
         fasilitas: 'PS5, Netflix, YouTube, AC, Smart TV 4K',
         aturan_rokok: 'VAPE ONLY / SMOKING',
@@ -122,45 +122,13 @@ async function seedInitialData() {
         ruangan_detail: {
           'VIP 1': { fasilitas: 'Netflix, YouTube', aturan_rokok: 'VAPE ONLY', kapasitas: 4, jam_buka: '10:00', jam_tutup: '03:00' },
           'VIP 2': { fasilitas: 'PS5, Netflix, YouTube', aturan_rokok: 'VAPE ONLY', kapasitas: 4, jam_buka: '10:00', jam_tutup: '03:00' },
-          'VIP 3': { fasilitas: 'Ruang tanpa konsol', aturan_rokok: 'SMOKING', kapasitas: 6, jam_buka: '10:00', jam_tutup: '03:00' },
-          'VIP 4': { fasilitas: 'Ruang tanpa konsol', aturan_rokok: 'SMOKING', kapasitas: 6, jam_buka: '10:00', jam_tutup: '03:00' },
+          'VIP 3': { fasilitas: 'Smart TV, Netflix', aturan_rokok: 'SMOKING', kapasitas: 6, jam_buka: '10:00', jam_tutup: '03:00' },
+          'VIP 4': { fasilitas: 'Smart TV, YouTube', aturan_rokok: 'SMOKING', kapasitas: 6, jam_buka: '10:00', jam_tutup: '03:00' },
           'VIP 5': { fasilitas: 'PS5, Netflix, YouTube', aturan_rokok: 'SMOKING', kapasitas: 6, jam_buka: '10:00', jam_tutup: '03:00' },
           'VIP 6': { fasilitas: 'PS4, Netflix, YouTube', aturan_rokok: 'VAPE ONLY', kapasitas: 6, jam_buka: '10:30', jam_tutup: '03:30' },
           'VIP 7': { fasilitas: 'PS4, YouTube', aturan_rokok: 'SMOKING', kapasitas: 6, jam_buka: '10:00', jam_tutup: '03:00' },
           'VIP 8': { fasilitas: 'PS5, Netflix, YouTube', aturan_rokok: 'VAPE ONLY', kapasitas: 6, jam_buka: '10:30', jam_tutup: '03:30' },
         },
-      },
-    },
-    {
-      id: '22222222-2222-2222-2222-222222222202',
-      nama: 'CHAPTER 1 SOFA',
-      deskripsi: 'Private Room AC dengan sofa luas dan sistem audio Dolby untuk tontonan bersama.',
-      kapasitas: 8,
-      harga_per_kursi: 30000,
-      metadata: {
-        fasilitas: 'Private Room AC, Netflix, YouTube, Soundbar',
-        aturan_rokok: 'NON-SMOKING',
-        harga_per_jam: 90000,
-        kapasitas_label: '2-8 orang',
-        jam_buka: '10:00',
-        jam_tutup: '24:00',
-        ruangan_list: ['CHAPTER 1'],
-      },
-    },
-    {
-      id: '22222222-2222-2222-2222-222222222203',
-      nama: 'ROOF AC',
-      deskripsi: 'Ruang terbuka ber-AC untuk nobar dan gathering dengan kapasitas hingga 12 orang.',
-      kapasitas: 12,
-      harga_per_kursi: 20000,
-      metadata: {
-        fasilitas: 'Ruang terbuka ber-AC, Proyektor 4K, Netflix, YouTube',
-        aturan_rokok: 'SMOKING',
-        harga_per_jam: 100000,
-        kapasitas_label: '6-12 orang',
-        jam_buka: '13:00',
-        jam_tutup: '22:00',
-        ruangan_list: ['ROOF AC'],
       },
     },
   ];
@@ -179,99 +147,58 @@ async function seedInitialData() {
     }
   }
 
-  const movies = [
+    const movies = [
     {
       id: '33333333-3333-3333-3333-333333333301',
       judul: 'Dune: Part Two',
-      sinopsis:
-        'Paul Atreides bersatu dengan Chani dan Fremen saat ia berada di jalur perang balas dendam melawan para konspirator yang menghancurkan keluarganya.',
+      sinopsis: 'Paul Atreides bersatu dengan Chani dan Fremen saat ia berada di jalur perang balas dendam melawan para konspirator.',
       durasi_menit: 166,
-      categoryName: 'VIP 1 - 8',
+      categoryName: 'VIP Lounge (VIP 1 - 8)', // <-- Sesuaikan dengan nama kategori baru
       poster_url: 'https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg',
       rating_usia: '13+',
-      metadata: {
-        genre: 'Action, Sci-Fi',
-        tahun: '2024',
-        rating: '8.6',
-        kualitas: 'HD',
-        pemain: 'Timothee Chalamet, Zendaya, Rebecca Ferguson, Austin Butler',
-        platform: 'Netflix / Private Cinema',
-      },
+      metadata: { genre: 'Action, Sci-Fi', tahun: '2024', rating: '8.6', kualitas: 'HD', pemain: 'Timothee Chalamet, Zendaya' },
     },
     {
       id: '33333333-3333-3333-3333-333333333302',
       judul: 'Spider-Man: No Way Home',
-      sinopsis:
-        'Identitas Spider-Man kini terungkap ke seluruh dunia sehingga membuka multiverse berbahaya saat Peter meminta bantuan Doctor Strange.',
+      sinopsis: 'Identitas Spider-Man kini terungkap ke seluruh dunia sehingga membuka multiverse berbahaya.',
       durasi_menit: 148,
-      categoryName: 'VIP 1 - 8',
+      categoryName: 'VIP Lounge (VIP 1 - 8)', // <-- Sesuaikan
       poster_url: 'https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg',
       rating_usia: '13+',
-      metadata: {
-        genre: 'Action, Adventure',
-        tahun: '2021',
-        rating: '8.2',
-        kualitas: '4K',
-        pemain: 'Tom Holland, Zendaya, Benedict Cumberbatch',
-        platform: 'Netflix',
-      },
+      metadata: { genre: 'Action, Adventure', tahun: '2021', rating: '8.2', kualitas: '4K', pemain: 'Tom Holland, Zendaya' },
     },
     {
       id: '33333333-3333-3333-3333-333333333303',
       judul: 'Joker: Folie à Deux',
-      sinopsis:
-        'Arthur Fleck dirawat di Arkham sambil menunggu persidangan dan menemukan ikatan musik dengan Lee Quinzel.',
+      sinopsis: 'Arthur Fleck dirawat di Arkham sambil menunggu persidangan dan menemukan ikatan musik.',
       durasi_menit: 138,
-      categoryName: 'CHAPTER 1 SOFA',
+      categoryName: 'VIP Lounge (VIP 1 - 8)', // <-- Sesuaikan
       poster_url: 'https://image.tmdb.org/t/p/w500/aciP8Km0waTLXEYf5ybFK5CSUxl.jpg',
       rating_usia: '17+',
-      metadata: {
-        genre: 'Drama, Musical',
-        tahun: '2024',
-        rating: '7.1',
-        kualitas: 'HD',
-        pemain: 'Joaquin Phoenix, Lady Gaga',
-        platform: 'Private Cinema',
-      },
+      metadata: { genre: 'Drama, Musical', tahun: '2024', rating: '7.1', kualitas: 'HD', pemain: 'Joaquin Phoenix, Lady Gaga' },
     },
     {
       id: '33333333-3333-3333-3333-333333333304',
       judul: 'The Batman',
-      sinopsis:
-        'Saat pembunuh berantai mengincar tokoh penting Gotham, Batman menelusuri jejak teka-teki kelam di kota tersebut.',
+      sinopsis: 'Saat pembunuh berantai mengincar tokoh penting Gotham, Batman menelusuri jejak teka-teki.',
       durasi_menit: 176,
-      categoryName: 'CHAPTER 1 SOFA',
+      categoryName: 'VIP Lounge (VIP 1 - 8)', // <-- Sesuaikan
       poster_url: 'https://image.tmdb.org/t/p/w500/74xTEgt7R36Fpooo50r9T25onhq.jpg',
       rating_usia: '13+',
-      metadata: {
-        genre: 'Action, Crime',
-        tahun: '2022',
-        rating: '7.8',
-        kualitas: '4K',
-        pemain: 'Robert Pattinson, Zoe Kravitz, Paul Dano',
-        platform: 'Netflix',
-      },
+      metadata: { genre: 'Action, Crime', tahun: '2022', rating: '7.8', kualitas: '4K', pemain: 'Robert Pattinson, Zoe Kravitz' },
     },
     {
       id: '33333333-3333-3333-3333-333333333305',
       judul: 'Interstellar',
-      sinopsis:
-        'Sekelompok penjelajah luar angkasa melakukan perjalanan melewati lubang cacing demi mencari planet baru bagi umat manusia.',
+      sinopsis: 'Sekelompok penjelajah luar angkasa melakukan perjalanan melewati lubang cacing.',
       durasi_menit: 169,
-      categoryName: 'ROOF AC',
+      categoryName: 'VIP Lounge (VIP 1 - 8)', // <-- Sesuaikan
       poster_url: 'https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',
       rating_usia: 'SU',
-      metadata: {
-        genre: 'Sci-Fi, Drama',
-        tahun: '2014',
-        rating: '8.7',
-        kualitas: '4K',
-        pemain: 'Matthew McConaughey, Anne Hathaway, Jessica Chastain',
-        platform: 'Netflix',
-      },
+      metadata: { genre: 'Sci-Fi, Drama', tahun: '2014', rating: '8.7', kualitas: '4K', pemain: 'Matthew McConaughey, Anne Hathaway' },
     },
   ];
-
   for (const m of movies) {
     const resolvedCatId = catIdByName[m.categoryName];
     if (!resolvedCatId) continue;

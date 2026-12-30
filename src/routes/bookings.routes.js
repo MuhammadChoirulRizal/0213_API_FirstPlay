@@ -687,6 +687,7 @@ router.put('/:id', authenticateJWT, async (req, res, next) => {
 });
 
 // DELETE /api/bookings/:id (REQ-27 - Customer: soft delete DIBATALKAN; Admin: hard delete)
+// DELETE /api/bookings/:id (Customer/Admin: batalkan jika mode=cancel, atau hapus permanen jika tombol Hapus ditekan)
 router.delete('/:id', authenticateJWT, async (req, res, next) => {
   try {
     if (!isValidUuid(req.params.id)) {
@@ -698,37 +699,35 @@ router.delete('/:id', authenticateJWT, async (req, res, next) => {
     }
     const booking = found.rows[0];
 
+    // Pastikan hanya pemilik booking atau admin yang bisa mengakses
     if (req.user.role !== 'ADMIN' && booking.id_user !== req.user.id_user) {
       return res.status(403).json({ success: false, message: 'Akses ditolak' });
     }
 
-    if (req.user.role === 'ADMIN' && req.query.mode !== 'cancel') {
-      await db.query('DELETE FROM bookings WHERE id_booking = $1', [req.params.id]);
-      return res.json({ success: true, message: 'Data booking berhasil dihapus permanen' });
-    }
-
-    if (req.user.role !== 'ADMIN' && !isBeforeCutoff(booking.tanggal_tayang, booking.jam_tayang)) {
-      return res.status(400).json({
-        success: false,
-        message: `Pembatalan hanya dapat dilakukan minimal ${env.bookingModifyCutoffMinutes} menit sebelum waktu tayang`,
+    // Jika mode = 'cancel', ubah status menjadi DIBATALKAN
+    if (req.query.mode === 'cancel') {
+      const cancelled = await db.query(
+        `UPDATE bookings
+         SET status_booking = 'DIBATALKAN', updated_at = NOW()
+         WHERE id_booking = $1
+         RETURNING *`,
+        [req.params.id]
+      );
+      return res.json({
+        success: true,
+        message: 'Pesanan berhasil dibatalkan',
+        data: normalizeBookingRow(cancelled.rows[0]),
       });
     }
 
-    const cancelled = await db.query(
-      `UPDATE bookings
-       SET status_booking = 'DIBATALKAN', updated_at = NOW()
-       WHERE id_booking = $1
-       RETURNING *`,
-      [req.params.id]
-    );
+    // Jika bukan mode cancel (artinya tombol Hapus ditekan oleh Customer/Admin), hapus permanen dari database
+    await db.query('DELETE FROM bookings WHERE id_booking = $1', [req.params.id]);
     return res.json({
       success: true,
-      message: 'Pesanan berhasil dibatalkan',
-      data: normalizeBookingRow(cancelled.rows[0]),
+      message: 'Data booking berhasil dihapus permanen',
     });
   } catch (err) {
     next(err);
   }
 });
-
 module.exports = router;

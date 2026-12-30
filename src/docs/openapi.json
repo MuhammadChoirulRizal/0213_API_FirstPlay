@@ -1,0 +1,295 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "FirstPlay REST API",
+    "version": "1.0.0",
+    "description": "REST API untuk FirstPlay: Pemesanan Ruangan & Layanan Tontonan (Users, Categories, Movies, Bookings) dengan JWT Access/Refresh Token, RBAC (Admin/Customer), dan Papan Jadwal."
+  },
+  "servers": [
+    { "url": "/", "description": "Current Server" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "RegisterRequest": {
+        "type": "object",
+        "required": ["nama", "email", "password", "no_telepon"],
+        "properties": {
+          "nama": { "type": "string", "example": "Budi Santoso" },
+          "email": { "type": "string", "format": "email", "example": "budi@firstplay.id" },
+          "password": { "type": "string", "example": "Password123" },
+          "no_telepon": { "type": "string", "example": "081234567890" }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email", "example": "admin@firstplay.id" },
+          "password": { "type": "string", "example": "Admin123!" }
+        }
+      },
+      "RefreshRequest": {
+        "type": "object",
+        "required": ["refresh_token"],
+        "properties": {
+          "refresh_token": { "type": "string" }
+        }
+      },
+      "CategoryRequest": {
+        "type": "object",
+        "required": ["nama", "kapasitas", "harga_per_kursi"],
+        "properties": {
+          "nama": { "type": "string", "example": "VIP 1" },
+          "deskripsi": { "type": "string", "example": "Ruangan VIP dengan Netflix & YouTube" },
+          "kapasitas": { "type": "integer", "example": 6 },
+          "harga_per_kursi": { "type": "integer", "example": 50000 },
+          "metadata": {
+            "type": "object",
+            "example": {
+              "fasilitas": ["Netflix", "YouTube"],
+              "aturan_rokok": "VAPE ONLY",
+              "jam_buka": "10:00",
+              "jam_tutup": "03:00"
+            }
+          }
+        }
+      },
+      "MovieRequest": {
+        "type": "object",
+        "required": ["judul", "durasi_menit", "id_category"],
+        "properties": {
+          "judul": { "type": "string", "example": "Interstellar" },
+          "sinopsis": { "type": "string", "example": "Perjalanan luar angkasa mencari planet baru." },
+          "durasi_menit": { "type": "integer", "example": 169 },
+          "id_category": { "type": "string", "format": "uuid" },
+          "rating_usia": { "type": "string", "example": "13+" },
+          "poster_url": { "type": "string", "example": "https://example.com/poster.jpg" },
+          "status_tayang": { "type": "string", "enum": ["AKTIF", "NONAKTIF"], "example": "AKTIF" },
+          "metadata": { "type": "object", "example": { "genre": "Sci-Fi", "platform": "Netflix" } }
+        }
+      },
+      "BookingRequest": {
+        "type": "object",
+        "required": ["id_movie", "id_category", "nama_ruang", "tanggal_tayang", "jam_tayang", "jam_selesai", "nomor_kursi"],
+        "properties": {
+          "id_movie": { "type": "string", "format": "uuid" },
+          "id_category": { "type": "string", "format": "uuid" },
+          "nama_ruang": { "type": "string", "example": "VIP 1" },
+          "tanggal_tayang": { "type": "string", "format": "date", "example": "2026-12-28" },
+          "jam_tayang": { "type": "string", "example": "19:00" },
+          "jam_selesai": { "type": "string", "example": "21:00" },
+          "nomor_kursi": { "type": "string", "example": "A1,A2" },
+          "metadata": { "type": "object", "example": { "catatan": "Ulang tahun" } }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Health check API",
+        "responses": { "200": { "description": "API berjalan normal" } }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Register akun Customer baru",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RegisterRequest" } } }
+        },
+        "responses": { "201": { "description": "Berhasil register" }, "409": { "description": "Email sudah terdaftar" } }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Login & dapatkan Access Token + Refresh Token",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } } }
+        },
+        "responses": { "200": { "description": "Login berhasil" }, "401": { "description": "Kredensial salah" } }
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Rotasi Access Token menggunakan Refresh Token",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RefreshRequest" } } }
+        },
+        "responses": { "200": { "description": "Token baru diterbitkan" }, "401": { "description": "Refresh token tidak valid" } }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Logout & cabut Refresh Token",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Logout berhasil" } }
+      }
+    },
+    "/api/users/me": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Lihat profil pengguna yang sedang login",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Data profil" } }
+      },
+      "put": {
+        "tags": ["Users"],
+        "summary": "Perbarui profil / ganti password",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Profil diperbarui" } }
+      },
+      "delete": {
+        "tags": ["Users"],
+        "summary": "Soft delete akun sendiri",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Akun dinonaktifkan" } }
+      }
+    },
+    "/api/users": {
+      "get": {
+        "tags": ["Users (Admin)"],
+        "summary": "Daftar & cari users (Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "q", "in": "query", "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Daftar users" } }
+      },
+      "post": {
+        "tags": ["Users (Admin)"],
+        "summary": "Tambah user baru (Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "User dibuat" } }
+      }
+    },
+    "/api/categories": {
+      "get": {
+        "tags": ["Categories"],
+        "summary": "Daftar & cari kategori ruangan",
+        "parameters": [{ "name": "q", "in": "query", "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Daftar kategori" } }
+      },
+      "post": {
+        "tags": ["Categories"],
+        "summary": "Tambah kategori ruangan (Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CategoryRequest" } } }
+        },
+        "responses": { "201": { "description": "Kategori dibuat" } }
+      }
+    },
+    "/api/categories/{id}": {
+      "put": {
+        "tags": ["Categories"],
+        "summary": "Ubah kategori ruangan (Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "Kategori diperbarui" } }
+      },
+      "delete": {
+        "tags": ["Categories"],
+        "summary": "Hapus kategori ruangan (Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "Kategori dihapus" } }
+      }
+    },
+    "/api/movies": {
+      "get": {
+        "tags": ["Movies"],
+        "summary": "Daftar & cari katalog film/tontonan",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string" } },
+          { "name": "category_id", "in": "query", "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": { "200": { "description": "Daftar movies" } }
+      },
+      "post": {
+        "tags": ["Movies"],
+        "summary": "Tambah movie baru (Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MovieRequest" } } }
+        },
+        "responses": { "201": { "description": "Movie dibuat" } }
+      }
+    },
+    "/api/movies/{id}": {
+      "put": {
+        "tags": ["Movies"],
+        "summary": "Ubah movie (Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "Movie diperbarui" } }
+      },
+      "delete": {
+        "tags": ["Movies"],
+        "summary": "Hapus movie (Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "Movie dihapus" } }
+      }
+    },
+    "/api/bookings/schedule-board": {
+      "get": {
+        "tags": ["Bookings"],
+        "summary": "Papan jadwal ketersediaan ruangan x slot jam (10:00 - 03:00)",
+        "parameters": [
+          { "name": "tanggal", "in": "query", "required": true, "schema": { "type": "string", "format": "date", "example": "2026-12-28" } }
+        ],
+        "responses": { "200": { "description": "Matriks papan jadwal" } }
+      }
+    },
+    "/api/bookings": {
+      "get": {
+        "tags": ["Bookings"],
+        "summary": "Riwayat booking Customer / semua booking Admin",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "q", "in": "query", "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Daftar booking" } }
+      },
+      "post": {
+        "tags": ["Bookings"],
+        "summary": "Buat booking baru dengan cek bentrok & kalkulasi harga otomatis",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BookingRequest" } } }
+        },
+        "responses": { "201": { "description": "Booking berhasil" }, "409": { "description": "Slot/kursi bentrok" } }
+      }
+    },
+    "/api/bookings/{id}": {
+      "put": {
+        "tags": ["Bookings"],
+        "summary": "Reschedule / ubah kursi / konfirmasi status booking",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "Booking diperbarui" } }
+      },
+      "delete": {
+        "tags": ["Bookings"],
+        "summary": "Batalkan (Customer soft delete) atau hapus permanen (Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "Booking dibatalkan/dihapus" } }
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const rateLimit = require('express-rate-limit');
+const { randomUUID } = require('crypto'); // <-- Bawaan Node.js untuk generate UUID unik
 const db = require('../db/pool');
 const {
   signAccessToken,
@@ -61,12 +62,17 @@ router.post('/register', authLimiter, async (req, res, next) => {
 
     const passwordHash = await bcrypt.hash(String(password), 10);
     const safeMetadata = metadata && typeof metadata === 'object' && !Array.isArray(metadata) ? metadata : {};
+    
+    // 1. Generate id_user unik menggunakan randomUUID()
+    const idUser = randomUUID();
 
+    // 2. Sertakan id_user dan $1 ke dalam query INSERT
+    // 2. Sertakan id_user, created_at, dan updated_at ke dalam query INSERT
     const created = await db.query(
-      `INSERT INTO users (nama, email, no_telepon, password_hash, role, status_akun, metadata)
-       VALUES ($1, $2, $3, $4, 'CUSTOMER', 'AKTIF', $5::jsonb)
+      `INSERT INTO users (id_user, nama, email, no_telepon, password_hash, role, status_akun, metadata, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, 'CUSTOMER', 'AKTIF', $6::jsonb, NOW(), NOW())
        RETURNING id_user, nama, email, no_telepon, role, status_akun, metadata, created_at, updated_at`,
-      [String(nama).trim(), cleanEmail, String(no_telepon).trim(), passwordHash, JSON.stringify(safeMetadata)]
+      [idUser, String(nama).trim(), cleanEmail, String(no_telepon).trim(), passwordHash, JSON.stringify(safeMetadata)]
     );
 
     const user = created.rows[0];
